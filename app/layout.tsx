@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/lib/actions/auth";
+import { Button } from "@/components/ui/button";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const inter = Inter({
+  variable: "--font-sans",
+  subsets: ["latin", "latin-ext"],
 });
 
 export const metadata: Metadata = {
@@ -26,21 +22,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   } = await supabase.auth.getUser();
 
   return (
-    <html
-      lang="sr"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">
-        <header className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-          <span className="font-semibold text-slate-900">Ideja App</span>
+    <html lang="sr" className={`${inter.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col bg-background text-foreground">
+        <header className="flex items-center justify-between border-b border-border bg-card px-6 py-3">
+          <span className="text-lg font-semibold text-foreground">Ideja App</span>
           {user && (
             <form action={logout}>
-              <button
-                type="submit"
-                className="text-sm text-slate-500 transition-colors hover:text-slate-900"
-              >
+              <Button type="submit" variant="ghost" size="sm">
                 Odjavi se
-              </button>
+              </Button>
             </form>
           )}
         </header>
