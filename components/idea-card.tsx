@@ -37,7 +37,7 @@ export function IdeaCard({
         className="absolute inset-0 rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50"
         aria-label={idea.title}
       />
-      <CardHeader className="relative">
+      <CardHeader>
         <div className="flex items-start justify-between gap-2">
           <CardTitle className="min-w-0 truncate text-base font-semibold text-foreground">
             {idea.title}
