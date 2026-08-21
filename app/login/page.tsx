@@ -1,5 +1,9 @@
 import Link from "next/link";
+import { Lightbulb } from "lucide-react";
 import { login } from "@/lib/actions/auth";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { SubmitButton } from "@/components/submit-button";
 
 export default async function LoginPage({
   searchParams,
@@ -9,56 +13,49 @@ export default async function LoginPage({
   const { error } = await searchParams;
 
   return (
-    <div className="mx-auto flex max-w-sm flex-col gap-6 px-4 py-16">
-      <h1 className="text-2xl font-semibold text-slate-900">Prijava</h1>
+    <div className="flex min-h-dvh items-center justify-center px-4 py-16">
+      <div className="animate-rise-in w-full max-w-sm rounded-2xl bg-card p-8 shadow-[var(--shadow-lg)] ring-1 ring-foreground/10">
+        <div className="flex items-center gap-2">
+          <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-[var(--shadow-glow)]">
+            <Lightbulb className="size-4.5" />
+          </span>
+          <span className="text-sm font-semibold text-foreground">Ideja App</span>
+        </div>
 
-      {error && (
-        <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
-          {error}
+        <h1 className="mt-6 text-xl font-semibold text-foreground">Prijava</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Uloguj se da nastaviš rad na svojim idejama.
         </p>
-      )}
 
-      <form action={login} className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <label htmlFor="email" className="text-sm text-slate-600">
-            Email
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            required
-            className="rounded-md border border-slate-200 px-3 py-2 text-sm"
-          />
-        </div>
+        {error && (
+          <p className="mt-4 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        )}
 
-        <div className="flex flex-col gap-1">
-          <label htmlFor="password" className="text-sm text-slate-600">
-            Lozinka
-          </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            required
-            className="rounded-md border border-slate-200 px-3 py-2 text-sm"
-          />
-        </div>
+        <form action={login} className="mt-6 flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="email">Email</Label>
+            <Input id="email" name="email" type="email" required autoFocus />
+          </div>
 
-        <button
-          type="submit"
-          className="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-500"
-        >
-          Uloguj se
-        </button>
-      </form>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="password">Lozinka</Label>
+            <Input id="password" name="password" type="password" required />
+          </div>
 
-      <p className="text-sm text-slate-500">
-        Nemaš nalog?{" "}
-        <Link href="/register" className="text-indigo-600 hover:underline">
-          Registruj se
-        </Link>
-      </p>
+          <SubmitButton pendingText="Prijavljivanje..." className="mt-2 w-full">
+            Uloguj se
+          </SubmitButton>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          Nemaš nalog?{" "}
+          <Link href="/register" className="text-primary hover:underline">
+            Registruj se
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

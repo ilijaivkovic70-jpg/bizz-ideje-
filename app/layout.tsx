@@ -4,6 +4,10 @@ import "./globals.css";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/lib/actions/auth";
 import { Button } from "@/components/ui/button";
+import { ThemeProvider } from "@/components/theme-provider";
+import { AppSidebar } from "@/components/app-sidebar";
+import { NO_FLASH_SCRIPT } from "@/lib/theme";
+import { LogOut } from "lucide-react";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -22,19 +26,34 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   } = await supabase.auth.getUser();
 
   return (
-    <html lang="sr" className={`${inter.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-background text-foreground">
-        <header className="flex items-center justify-between border-b border-border bg-card px-6 py-3">
-          <span className="text-lg font-semibold text-foreground">Ideja App</span>
-          {user && (
-            <form action={logout}>
-              <Button type="submit" variant="ghost" size="sm">
-                Odjavi se
-              </Button>
-            </form>
+    <html lang="sr" className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: NO_FLASH_SCRIPT }} />
+      </head>
+      <body className="min-h-full bg-background text-foreground">
+        <ThemeProvider>
+          <div className="atmo" aria-hidden="true">
+            <span />
+          </div>
+          {user ? (
+            <div className="flex min-h-dvh flex-col md:flex-row">
+              <AppSidebar
+                userEmail={user.email}
+                onLogout={
+                  <form action={logout}>
+                    <Button type="submit" variant="outline" size="sm" className="w-full">
+                      <LogOut className="size-3.5" />
+                      Odjavi se
+                    </Button>
+                  </form>
+                }
+              />
+              <main className="min-w-0 flex-1">{children}</main>
+            </div>
+          ) : (
+            <main className="min-h-dvh">{children}</main>
           )}
-        </header>
-        <main className="flex-1">{children}</main>
+        </ThemeProvider>
       </body>
     </html>
   );
