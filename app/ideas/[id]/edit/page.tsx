@@ -7,8 +7,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { DeleteIdeaButton } from "@/components/delete-idea-button";
 import { IdeaStatusField } from "@/components/idea-status-field";
+import { IdeaPriorityField } from "@/components/idea-priority-field";
 import { SubmitButton } from "@/components/submit-button";
-import type { IdeaStatus } from "@/lib/constants";
+import type { IdeaStatus, Priority } from "@/lib/constants";
 
 export default async function EditIdeaPage({
   params,
@@ -24,7 +25,7 @@ export default async function EditIdeaPage({
   const { data: idea } = await supabase
     .from("ideas")
     .select(
-      "id, title, description, status, pros, cons, feasibility_notes, steps_taken"
+      "id, title, description, status, priority, pros, cons, feasibility_notes, steps_taken"
     )
     .eq("id", id)
     .single();
@@ -84,9 +85,15 @@ export default async function EditIdeaPage({
           />
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="status">Status</Label>
-          <IdeaStatusField defaultValue={idea.status as IdeaStatus} />
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="status">Status</Label>
+            <IdeaStatusField defaultValue={idea.status as IdeaStatus} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="priority">Prioritet</Label>
+            <IdeaPriorityField defaultValue={idea.priority as Priority} />
+          </div>
         </div>
 
         <div className="flex flex-col gap-1.5">

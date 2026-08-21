@@ -3,12 +3,24 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { IDEA_STATUSES, type IdeaStatus } from "@/lib/constants";
+import {
+  IDEA_STATUSES,
+  PRIORITIES,
+  PRIORITY_DEFAULT,
+  type IdeaStatus,
+  type Priority,
+} from "@/lib/constants";
 
 function parseStatus(value: FormDataEntryValue | null): IdeaStatus {
   return IDEA_STATUSES.includes(value as IdeaStatus)
     ? (value as IdeaStatus)
     : "nova";
+}
+
+function parsePriority(value: FormDataEntryValue | null): Priority {
+  return PRIORITIES.includes(value as Priority)
+    ? (value as Priority)
+    : PRIORITY_DEFAULT;
 }
 
 function parseTagNames(value: FormDataEntryValue | null): string[] {
@@ -61,6 +73,7 @@ export async function createIdea(formData: FormData) {
   const feasibilityNotes = formData.get("feasibility_notes") as string;
   const stepsTaken = formData.get("steps_taken") as string;
   const status = parseStatus(formData.get("status"));
+  const priority = parsePriority(formData.get("priority"));
   const tagNames = parseTagNames(formData.get("tags"));
 
   const supabase = await createClient();
@@ -87,6 +100,7 @@ export async function createIdea(formData: FormData) {
       feasibility_notes: feasibilityNotes,
       steps_taken: stepsTaken,
       status,
+      priority,
     })
     .select("id")
     .single();
@@ -111,6 +125,7 @@ export async function updateIdea(id: string, formData: FormData) {
   const feasibilityNotes = formData.get("feasibility_notes") as string;
   const stepsTaken = formData.get("steps_taken") as string;
   const status = parseStatus(formData.get("status"));
+  const priority = parsePriority(formData.get("priority"));
   const tagNames = parseTagNames(formData.get("tags"));
 
   const supabase = await createClient();
@@ -138,6 +153,7 @@ export async function updateIdea(id: string, formData: FormData) {
       feasibility_notes: feasibilityNotes,
       steps_taken: stepsTaken,
       status,
+      priority,
     })
     .eq("id", id);
 
@@ -169,6 +185,29 @@ export async function updateIdeaStatus(id: string, status: IdeaStatus) {
   const { error } = await supabase
     .from("ideas")
     .update({ status })
+    .eq("id", id);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath("/dashboard");
+  revalidatePath(`/ideas/${id}`);
+}
+
+export async function toggleIdeaPinned(id: string, pinned: boolean) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  const { error } = await supabase
+    .from("ideas")
+    .update({ pinned })
     .eq("id", id);
 
   if (error) {

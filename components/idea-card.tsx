@@ -1,10 +1,18 @@
 import Link from "next/link";
-import { Calendar } from "lucide-react";
+import { Calendar, Flag } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { StatusQuickSelect } from "@/components/status-quick-select";
 import { IdeaCardMenu } from "@/components/idea-card-menu";
-import type { IdeaStatus } from "@/lib/constants";
+import { PinIdeaButton } from "@/components/pin-idea-button";
+import { PRIORITY_LABELS, type IdeaStatus, type Priority } from "@/lib/constants";
+import { cn } from "@/lib/utils";
+
+const PRIORITY_FLAG_COLOR: Record<Priority, string> = {
+  visok: "text-red-500",
+  srednji: "text-amber-500",
+  nizak: "text-muted-foreground/60",
+};
 
 export function IdeaCard({
   idea,
@@ -16,6 +24,8 @@ export function IdeaCard({
     title: string;
     description: string | null;
     status: string;
+    priority: string;
+    pinned: boolean;
     updated_at: string;
   };
   tags: string[];
@@ -26,10 +36,14 @@ export function IdeaCard({
     month: "short",
     year: "numeric",
   });
+  const priority = idea.priority as Priority;
 
   return (
     <Card
-      className="group/card animate-rise-in relative h-full rounded-xl ring-1 ring-foreground/10 transition-all duration-(--duration-base) hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]"
+      className={cn(
+        "group/card animate-rise-in relative h-full rounded-xl ring-1 transition-all duration-(--duration-base) hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]",
+        idea.pinned ? "ring-primary/40 bg-accent/30" : "ring-foreground/10"
+      )}
       style={style}
     >
       <Link
@@ -43,6 +57,7 @@ export function IdeaCard({
             {idea.title}
           </CardTitle>
           <div className="relative z-10 flex items-center gap-1">
+            <PinIdeaButton id={idea.id} pinned={idea.pinned} size="sm" />
             <StatusQuickSelect id={idea.id} status={idea.status as IdeaStatus} />
             <IdeaCardMenu id={idea.id} />
           </div>
@@ -66,9 +81,18 @@ export function IdeaCard({
           ))}
         </div>
 
-        <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground/80">
-          <Calendar className="size-3" />
-          {date}
+        <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground/80">
+          <span className="flex items-center gap-1.5">
+            <Calendar className="size-3" />
+            {date}
+          </span>
+          <span
+            className={cn("flex items-center gap-1", PRIORITY_FLAG_COLOR[priority])}
+            title={`Prioritet: ${PRIORITY_LABELS[priority]}`}
+          >
+            <Flag className="size-3 fill-current" />
+            {PRIORITY_LABELS[priority]}
+          </span>
         </div>
       </CardHeader>
     </Card>

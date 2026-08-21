@@ -4,10 +4,18 @@ import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { STATUS_LABELS, STATUS_COLORS, type IdeaStatus } from "@/lib/constants";
+import {
+  STATUS_LABELS,
+  STATUS_COLORS,
+  PRIORITY_LABELS,
+  PRIORITY_COLORS,
+  type IdeaStatus,
+  type Priority,
+} from "@/lib/constants";
 import { uploadAttachment } from "@/lib/actions/attachments";
 import { DeleteAttachmentButton } from "@/components/delete-attachment-button";
 import { SubmitButton } from "@/components/submit-button";
+import { PinIdeaButton } from "@/components/pin-idea-button";
 
 const ATTACHMENTS_BUCKET = "idea-attachments";
 
@@ -52,7 +60,7 @@ export default async function IdeaDetailPage({
   const { data: idea } = await supabase
     .from("ideas")
     .select(
-      "id, title, description, status, pros, cons, feasibility_notes, steps_taken"
+      "id, title, description, status, priority, pinned, pros, cons, feasibility_notes, steps_taken"
     )
     .eq("id", id)
     .single();
@@ -104,6 +112,10 @@ export default async function IdeaDetailPage({
           <Badge className={STATUS_COLORS[idea.status as IdeaStatus]}>
             {STATUS_LABELS[idea.status as IdeaStatus]}
           </Badge>
+          <Badge className={PRIORITY_COLORS[idea.priority as Priority]}>
+            {PRIORITY_LABELS[idea.priority as Priority]}
+          </Badge>
+          <PinIdeaButton id={id} pinned={idea.pinned} size="sm" />
           <Button
             variant="outline"
             size="sm"

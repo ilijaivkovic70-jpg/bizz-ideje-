@@ -13,7 +13,9 @@ import {
   STATUS_LABELS,
   SORT_OPTIONS,
   SORT_DEFAULT,
+  PRIORITY_RANK,
   type IdeaStatus,
+  type Priority,
   type SortOption,
 } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -46,7 +48,7 @@ export default async function DashboardPage({
 
   let query = supabase
     .from("ideas")
-    .select("id, title, description, status, created_at, updated_at");
+    .select("id, title, description, status, priority, pinned, created_at, updated_at");
 
   switch (activeSort) {
     case "created_asc":
@@ -60,6 +62,9 @@ export default async function DashboardPage({
       break;
     case "title_desc":
       query = query.order("title", { ascending: false });
+      break;
+    case "priority_desc":
+      query = query.order("created_at", { ascending: false });
       break;
     default:
       query = query.order("created_at", { ascending: false });
@@ -83,7 +88,17 @@ export default async function DashboardPage({
     query = query.in("id", ideaIds.length > 0 ? ideaIds : ["00000000-0000-0000-0000-000000000000"]);
   }
 
-  const { data: ideas } = await query;
+  const { data: rawIdeas } = await query;
+
+  let ideas = rawIdeas ?? null;
+  if (ideas) {
+    if (activeSort === "priority_desc") {
+      ideas = [...ideas].sort(
+        (a, b) => PRIORITY_RANK[a.priority as Priority] - PRIORITY_RANK[b.priority as Priority]
+      );
+    }
+    ideas = [...ideas].sort((a, b) => Number(b.pinned) - Number(a.pinned));
+  }
 
   const { data: tagRows } = ideas && ideas.length > 0
     ? await supabase

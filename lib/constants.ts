@@ -30,6 +30,7 @@ export const SORT_OPTIONS = [
   "updated_desc",
   "title_asc",
   "title_desc",
+  "priority_desc",
 ] as const;
 
 export type SortOption = (typeof SORT_OPTIONS)[number];
@@ -40,6 +41,32 @@ export const SORT_LABELS: Record<SortOption, string> = {
   updated_desc: "Poslednja izmena",
   title_asc: "Naziv (A-Š)",
   title_desc: "Naziv (Š-A)",
+  priority_desc: "Prioritet (visok prvo)",
 };
 
 export const SORT_DEFAULT: SortOption = "created_desc";
+
+export const PRIORITIES = ["visok", "srednji", "nizak"] as const;
+
+export type Priority = (typeof PRIORITIES)[number];
+
+export const PRIORITY_LABELS: Record<Priority, string> = {
+  visok: "Visok",
+  srednji: "Srednji",
+  nizak: "Nizak",
+};
+
+export const PRIORITY_COLORS: Record<Priority, string> = {
+  visok: "bg-red-100 text-red-700 border-red-200",
+  srednji: "bg-amber-100 text-amber-700 border-amber-200",
+  nizak: "bg-slate-100 text-slate-600 border-slate-200",
+};
+
+/** Lower number = higher priority, for sorting. */
+export const PRIORITY_RANK: Record<Priority, number> = {
+  visok: 0,
+  srednji: 1,
+  nizak: 2,
+};
+
+export const PRIORITY_DEFAULT: Priority = "srednji";

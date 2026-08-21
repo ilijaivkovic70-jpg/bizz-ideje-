@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { IdeaStatusField } from "@/components/idea-status-field";
+import { IdeaPriorityField } from "@/components/idea-priority-field";
 import { SubmitButton } from "@/components/submit-button";
 
 export default async function NewIdeaPage({
@@ -39,9 +40,15 @@ export default async function NewIdeaPage({
           <Textarea id="description" name="description" rows={4} />
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="status">Status</Label>
-          <IdeaStatusField />
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="status">Status</Label>
+            <IdeaStatusField />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="priority">Prioritet</Label>
+            <IdeaPriorityField />
+          </div>
         </div>
 
         <div className="flex flex-col gap-1.5">
