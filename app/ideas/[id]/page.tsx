@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { tagNameFromRelation } from "@/lib/tags";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -75,7 +76,7 @@ export default async function IdeaDetailPage({
     .eq("idea_id", id);
 
   const tags = (ideaTags ?? [])
-    .map((row) => row.tags?.[0]?.name)
+    .map((row) => tagNameFromRelation(row.tags))
     .filter((name): name is string => Boolean(name));
 
   const { data: attachmentRows } = await supabase

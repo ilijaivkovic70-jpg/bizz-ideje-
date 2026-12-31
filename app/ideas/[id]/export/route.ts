@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { tagNameFromRelation } from "@/lib/tags";
 import { STATUS_LABELS, type IdeaStatus } from "@/lib/constants";
 
 function section(title: string, content: string | null) {
@@ -31,7 +32,7 @@ export async function GET(
     .eq("idea_id", id);
 
   const tags = (ideaTags ?? [])
-    .map((row) => row.tags?.[0]?.name)
+    .map((row) => tagNameFromRelation(row.tags))
     .filter((name): name is string => Boolean(name));
 
   const lines = [

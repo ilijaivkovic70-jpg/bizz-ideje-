@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Plus, Search, X, Lightbulb, Hourglass, Rocket, CheckCircle2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { tagNameFromRelation } from "@/lib/tags";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SortSelect } from "@/components/sort-select";
@@ -112,7 +113,7 @@ export default async function DashboardPage({
 
   const tagsByIdea = new Map<string, string[]>();
   for (const row of tagRows ?? []) {
-    const name = row.tags?.[0]?.name;
+    const name = tagNameFromRelation(row.tags);
     if (!name) continue;
     const existing = tagsByIdea.get(row.idea_id) ?? [];
     existing.push(name);
